@@ -1,0 +1,39 @@
+SCANNER QUANTITATIVO — o que tem aqui dentro
+============================================
+
+Esta pasta inteira vai para o GitHub e de lá para o Netlify.
+Nao mude nomes nem tire nada de lugar.
+
+  netlify.toml               configuracao (o Netlify le sozinho)
+  public/index.html          o aplicativo em si
+  netlify/functions/api.mjs  o que busca os jogos e as odds
+
+Voce nao precisa abrir nem editar nenhum destes arquivos.
+
+Passo a passo completo: peca ao Claude, ou siga o resumo abaixo.
+
+RESUMO
+------
+1. Crie as duas chaves gratuitas:
+     the-odds-api.com            (odds — o site certo tem hifens)
+     football-data.org/client/register   (tabela dos times)
+
+2. github.com/new -> repositorio novo -> Public -> Create
+
+3. Na pagina do repositorio: "uploading an existing file"
+   -> arraste ESTA PASTA INTEIRA para a area de upload
+   -> Commit changes
+
+4. app.netlify.com -> Add new site -> Import an existing project
+   -> GitHub -> escolha o repositorio -> Deploy
+   (nao preencha nada nos campos de build)
+
+5. Site configuration -> Environment variables -> Add a variable
+     ODDS_API_KEY        = sua chave de odds
+     FOOTBALL_DATA_KEY   = sua chave da tabela
+
+6. Deploys -> Trigger deploy -> Deploy site
+   (obrigatorio: so a partir daqui o site enxerga as chaves)
+
+7. Teste abrindo:  SEU-ENDERECO.netlify.app/api/status
+   Tem que aparecer "configurada" nas duas.

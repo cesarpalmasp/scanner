@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scanner Quantitativo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#E9EEF2;
+  --surface:#FFFFFF;
+  --ink:#0D141A;
+  --muted:#5D6C78;
+  --faint:#8A98A3;
+  --line:#D2DBE2;
+  --edge:#A6003C;
+  --deep:#0B3D6B;
+  --ok:#146B45;
+  --warn:#8A6212;
+  --hot:#B03A0B;
+  --bad:#9B1120;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --sans:"IBM Plex Sans",system-ui,sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--ground);color:var(--ink);font-family:var(--sans);
+  font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums;
+  padding-bottom:76px;
+}
+h1,h2,h3{font-family:var(--cond);margin:0;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+
+/* ---------- chrome ---------- */
+header{
+  position:sticky;top:0;z-index:40;background:var(--surface);
+  border-bottom:1px solid var(--line);padding:14px 16px 12px;
+}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.brand h1{font-size:19px;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--faint)}
+.gear{background:none;border:1px solid var(--line);border-radius:6px;
+  padding:5px 9px;font-family:var(--mono);font-size:11px;color:var(--muted);cursor:pointer}
+.gear[aria-expanded="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+nav.tabs{
+  position:fixed;bottom:0;left:0;right:0;z-index:50;display:grid;
+  grid-template-columns:repeat(4,1fr);background:var(--surface);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)
+}
+nav.tabs button{
+  background:none;border:0;padding:11px 4px 13px;cursor:pointer;
+  font-family:var(--cond);font-size:12px;font-weight:600;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--faint);border-top:2px solid transparent;margin-top:-1px
+}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-top-color:var(--edge)}
+nav.tabs .n{display:block;font-family:var(--mono);font-size:10px;font-weight:400;color:var(--faint)}
+nav.tabs button[aria-selected="true"] .n{color:var(--edge)}
+
+main{padding:14px 14px 20px;max-width:760px;margin:0 auto}
+section[hidden]{display:none}
+
+/* ---------- primitives ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;
+  padding:13px 14px;margin-bottom:10px}
+.rule{height:1px;background:var(--line);margin:12px 0}
+.label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--faint)}
+.num{font-family:var(--mono);font-weight:500}
+.muted{color:var(--muted)}
+.tiny{font-size:12px}
+.row{display:flex;align-items:center;gap:8px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+
+button.act{
+  background:var(--ink);color:#fff;border:0;border-radius:8px;
+  padding:11px 14px;font-family:var(--cond);font-weight:600;font-size:14px;
+  text-transform:uppercase;letter-spacing:.05em;cursor:pointer;width:100%
+}
+button.act:active{transform:translateY(1px)}
+button.act.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+button.act.danger{background:none;color:var(--bad);border:1px solid var(--line)}
+button.mini{background:none;border:1px solid var(--line);border-radius:6px;
+  padding:6px 10px;font-size:12px;font-family:var(--mono);cursor:pointer;color:var(--muted)}
+button.mini.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+label.f{display:block;margin-bottom:9px}
+label.f > span{display:block;font-family:var(--mono);font-size:10px;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:3px}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--line);
+  border-radius:7px;background:#FAFCFD;font-family:var(--mono);font-size:14px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--edge);outline-offset:1px}
+
+.pill{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);
+  font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  border:1px solid var(--line);border-radius:99px;padding:3px 8px;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:99px;display:inline-block}
+.r-baixo{color:var(--ok)} .r-baixo .dot{background:var(--ok)}
+.r-moderado{color:var(--warn)} .r-moderado .dot{background:var(--warn)}
+.r-alto{color:var(--hot)} .r-alto .dot{background:var(--hot)}
+.r-muito{color:var(--bad)} .r-muito .dot{background:var(--bad)}
+
+.empty{border:1px dashed var(--line);border-radius:10px;padding:26px 18px;
+  text-align:center;background:#F6F9FB}
+.empty strong{display:block;font-family:var(--cond);font-size:16px;
+  text-transform:uppercase;letter-spacing:.03em;margin-bottom:6px}
+
+/* ---------- entry card ---------- */
+.entry{position:relative;overflow:hidden}
+.entry .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.entry .sel{font-family:var(--cond);font-size:19px;font-weight:700;line-height:1.15}
+.entry .fix{font-size:13px;color:var(--muted);margin-top:2px}
+.entry .comp{font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--faint);margin-top:4px}
+.scorebox{text-align:right;flex-shrink:0}
+.scorebox b{font-family:var(--mono);font-size:26px;font-weight:600;line-height:1;
+  letter-spacing:-.02em;display:block}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:11px;
+  border-top:1px solid var(--line);padding-top:9px}
+.metrics div span{display:block;font-family:var(--mono);font-size:9px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.metrics div b{font-family:var(--mono);font-size:15px;font-weight:500}
+.ev-pos{color:var(--edge)} .ev-neg{color:var(--muted)}
+.why{font-size:13px;color:var(--muted);margin-top:10px;
+  border-left:2px solid var(--line);padding-left:9px}
+.flag{font-size:12px;color:var(--hot);margin-top:8px;
+  background:#FFF6F0;border:1px solid #F0D9C9;border-radius:6px;padding:7px 9px}
+
+/* ---------- score matrix (assinatura) ---------- */
+.matrixwrap{background:var(--surface);border:1px solid var(--line);
+  border-radius:10px;padding:14px;margin-bottom:10px}
+.mgrid{display:grid;gap:2px;margin-top:8px}
+.mcell{aspect-ratio:1;border-radius:3px;display:flex;align-items:center;
+  justify-content:center;font-family:var(--mono);font-size:9px;color:#8FA3B3;
+  position:relative;transition:box-shadow .12s ease,color .12s ease}
+.mcell.hit{box-shadow:inset 0 0 0 2px var(--edge);color:var(--edge);font-weight:600}
+.mcell.axis{background:none!important;color:var(--faint);font-size:10px;box-shadow:none}
+.mlegend{display:flex;justify-content:space-between;margin-top:8px}
+
+/* ---------- ticket ---------- */
+.leg{display:flex;justify-content:space-between;gap:10px;padding:9px 0;
+  border-bottom:1px dashed var(--line)}
+.leg:last-of-type{border-bottom:0}
+.leg .s{font-weight:600;font-size:14px}
+.leg .m{font-size:12px;color:var(--muted)}
+.totals{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
+  background:#F4F8FA;border-radius:8px;padding:10px;margin-top:10px}
+.totals div span{display:block;font-family:var(--mono);font-size:9px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.totals div b{font-family:var(--mono);font-size:15px;font-weight:500}
+
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);
+  border-radius:8px;overflow:hidden;margin-bottom:12px;background:var(--surface)}
+.seg button{background:none;border:0;padding:9px 4px;font-family:var(--cond);
+  font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;
+  color:var(--muted);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-selected="true"]{background:var(--ink);color:#fff}
+
+table.hist{width:100%;border-collapse:collapse;font-size:13px}
+table.hist th{font-family:var(--mono);font-size:9px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--faint);text-align:left;padding:6px 4px;
+  border-bottom:1px solid var(--line)}
+table.hist td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+table.hist .num{font-size:13px}
+
+.modal{position:fixed;inset:0;z-index:60;background:rgba(13,20,26,.45);
+  display:flex;align-items:flex-end;justify-content:center}
+.modal[hidden]{display:none}
+.sheet{background:var(--ground);width:100%;max-width:760px;max-height:92vh;
+  overflow-y:auto;border-radius:14px 14px 0 0;padding:16px 14px 28px}
+.sheet header{position:sticky;top:-16px;margin:-16px -14px 12px;padding:14px}
+
+.foot{font-size:11px;color:var(--faint);text-align:center;padding:18px 10px 4px;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div>
+      <div class="eyebrow">Matriz de placares · Dixon-Coles</div>
+      <h1>Scanner Quantitativo</h1>
+    </div>
+    <button class="gear" id="btnCfg" aria-expanded="false">Ajustes</button>
+  </div>
+  <div id="cfgPanel" hidden style="margin-top:12px">
+    <div class="grid2">
+      <label class="f"><span>Margem estimada</span><input id="cfgMargin" type="number" step="0.005" value="0.055"></label>
+      <label class="f"><span>Rho (Dixon-Coles)</span><input id="cfgRho" type="number" step="0.01" value="-0.05"></label>
+      <label class="f"><span>EV mínimo</span><input id="cfgEv" type="number" step="0.005" value="0.02"></label>
+      <label class="f"><span>Score mínimo</span><input id="cfgScore" type="number" step="1" value="55"></label>
+      <label class="f"><span>Banca (R$)</span><input id="cfgBank" type="number" step="10" value="1000"></label>
+      <label class="f"><span>Fração de Kelly</span><input id="cfgKelly" type="number" step="0.05" value="0.25"></label>
+    </div>
+    <p class="tiny muted" style="margin:0 0 10px">A margem estimada só é usada quando falta o lado oposto de um mercado. Com os dois lados preenchidos, o app remove a margem pelo método power.</p>
+    <div class="rule"></div>
+    <div class="grid2">
+      <label class="f"><span>Liga</span><select id="cfgLiga">
+        <option value="brasileirao">Brasileirão Série A</option>
+        <option value="premier">Premier League</option>
+        <option value="laliga">La Liga</option>
+        <option value="seriea">Serie A</option>
+        <option value="bundesliga">Bundesliga</option>
+        <option value="ligue1">Ligue 1</option>
+      </select></label>
+      <label class="f"><span>Janela (horas)</span><input id="cfgJanela" type="number" value="30"></label>
+    </div>
+    <button class="act" id="btnAPI">Buscar jogos e odds reais</button>
+    <div id="apiMsg" class="tiny muted" style="margin-top:8px"></div>
+    <div class="grid2" style="margin-top:10px">
+      <button class="act ghost" id="btnHoje">Rodada 08/08</button>
+      <button class="act ghost" id="btnSeed">Exemplo com odds</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="tab-jogos">
+    <div class="between" style="margin-bottom:10px">
+      <div class="label" id="labelJogos">Jogos cadastrados</div>
+      <button class="mini" id="btnNovo">+ Novo jogo</button>
+    </div>
+    <div id="listaJogos"></div>
+  </section>
+
+  <section id="tab-entradas" hidden>
+    <div class="seg" role="tablist">
+      <button data-filtro="todas" aria-selected="true">Todas</button>
+      <button data-filtro="conserv" aria-selected="false">Conservadoras</button>
+      <button data-filtro="valor" aria-selected="false">Valor</button>
+    </div>
+    <div id="listaEntradas"></div>
+  </section>
+
+  <section id="tab-combinadas" hidden>
+    <div class="seg" role="tablist">
+      <button data-perfil="conservadora" aria-selected="true">Conserv.</button>
+      <button data-perfil="equilibrada" aria-selected="false">Equilib.</button>
+      <button data-perfil="agressiva" aria-selected="false">Agress.</button>
+    </div>
+    <div class="card">
+      <div class="label" style="margin-bottom:9px">Gerador</div>
+      <div class="grid2">
+        <label class="f"><span>Seleções</span><select id="genN"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+        <label class="f"><span>Odd máx. total</span><input id="genOddMax" type="number" step="0.5" value="12"></label>
+        <label class="f"><span>EV mínimo por perna</span><input id="genEv" type="number" step="0.005" value="0.02"></label>
+        <label class="f"><span>Score mínimo por perna</span><input id="genScore" type="number" step="1" value="55"></label>
+      </div>
+      <button class="act" id="btnGerar">Gerar melhor combinação</button>
+    </div>
+    <div id="listaCombinadas"></div>
+  </section>
+
+  <section id="tab-registro" hidden>
+    <div id="statsRegistro"></div>
+    <div id="listaRegistro"></div>
+  </section>
+
+  <p class="foot">Probabilidades são estimativas estatísticas e não garantem resultado.<br>Aposte apenas o que puder perder.</p>
+</main>
+
+<nav class="tabs">
+  <button data-tab="jogos" aria-selected="true">Jogos<span class="n" id="nJogos">0</span></button>
+  <button data-tab="entradas" aria-selected="false">Entradas<span class="n" id="nEntradas">0</span></button>
+  <button data-tab="combinadas" aria-selected="false">Combinadas<span class="n" id="nComb">0</span></button>
+  <button data-tab="registro" aria-selected="false">Registro<span class="n" id="nReg">0</span></button>
+</nav>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+"use strict";
+
+/* =====================================================================
+   1. MOTOR — matriz de placares
+   A matriz P[x][y] é a única fonte de verdade. Todo mercado é derivado
+   dela por um predicado, então dois mercados do mesmo jogo nunca se
+   contradizem e a probabilidade conjunta sai exata.
+===================================================================== */
+const NG = 11;                    // placares 0..10
+const LOGF = [0]; for (let i=1;i<40;i++) LOGF[i]=LOGF[i-1]+Math.log(i);
+const pois = (k,l)=> l<=0 ? (k===0?1:0) : Math.exp(-l + k*Math.log(l) - LOGF[k]);
+
+function scoreMatrix(lh,la,rho){
+  const M=[]; let tot=0;
+  for(let x=0;x<NG;x++){ M[x]=[];
+    for(let y=0;y<NG;y++){
+      let t=1;
+      if(x===0&&y===0) t=1-lh*la*rho;
+      else if(x===0&&y===1) t=1+lh*rho;
+      else if(x===1&&y===0) t=1+la*rho;
+      else if(x===1&&y===1) t=1-rho;
+      const v=Math.max(0,pois(x,lh)*pois(y,la)*t);
+      M[x][y]=v; tot+=v;
+    }
+  }
+  for(let x=0;x<NG;x++) for(let y=0;y<NG;y++) M[x][y]/=tot;
+  return M;
+}
+function probOf(M,pred){
+  let s=0;
+  for(let x=0;x<NG;x++) for(let y=0;y<NG;y++) if(pred(x,y)) s+=M[x][y];
+  return s;
+}
+/* gols esperados a partir de médias marcadas/sofridas */
+function lambdas(j){
+  if(j.modo==='direto') return [Math.max(.05,+j.lh||0), Math.max(.05,+j.la||0)];
+  const LC=Math.max(.2,+j.ligaCasa||1.45), LF=Math.max(.2,+j.ligaFora||1.15);
+  const atkH=(+j.gmCasa||LC)/LC, defA=(+j.gsFora||LC)/LC;
+  const atkA=(+j.gmFora||LF)/LF, defH=(+j.gsCasa||LF)/LF;
+  return [clamp(atkH*defA*LC,.15,6), clamp(atkA*defH*LF,.15,6)];
+}
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+/* =====================================================================
+   2. DE-VIG — implícita não é 1/odd
+===================================================================== */
+function devigPower(odds){
+  const raw=odds.map(o=>1/o), f=k=>raw.reduce((s,r)=>s+Math.pow(r,k),0)-1;
+  let lo=.5,hi=3;
+  if(f(lo)*f(hi)>0) { const s=raw.reduce((a,b)=>a+b,0); return raw.map(r=>r/s); }
+  for(let i=0;i<80;i++){ const m=(lo+hi)/2; (f(lo)*f(m)<=0) ? hi=m : lo=m; }
+  const k=(lo+hi)/2, p=raw.map(r=>Math.pow(r,k)), s=p.reduce((a,b)=>a+b,0);
+  return p.map(v=>v/s);
+}
+function devigScaled(odds,alvo){
+  const raw=odds.map(o=>1/o), s=raw.reduce((a,b)=>a+b,0);
+  return raw.map(r=>r*alvo/s);
+}
+
+/* =====================================================================
+   3. CATÁLOGO DE MERCADOS
+   grupo = conjunto que compartilha a margem da casa
+===================================================================== */
+const GRUPOS={
+  res:{campos:['oH','oD','oA'],alvo:1},
+  ou15:{campos:['o15o','o15u'],alvo:1},
+  ou25:{campos:['o25o','o25u'],alvo:1},
+  ou35:{campos:['o35o','o35u'],alvo:1},
+  btts:{campos:['oBY','oBN'],alvo:1},
+  dc:{campos:['oDC1X','oDC12','oDCX2'],alvo:2}
+};
+const MERCADOS=[
+  {k:'1',   nome:'Casa vence',        g:'res', c:'oH',    pred:(x,y)=>x>y,        conf:1.00},
+  {k:'X',   nome:'Empate',            g:'res', c:'oD',    pred:(x,y)=>x===y,      conf:0.95},
+  {k:'2',   nome:'Fora vence',        g:'res', c:'oA',    pred:(x,y)=>x<y,        conf:1.00},
+  {k:'1X',  nome:'Dupla chance 1X',   g:'dc',  c:'oDC1X', pred:(x,y)=>x>=y,       conf:0.97},
+  {k:'12',  nome:'Dupla chance 12',   g:'dc',  c:'oDC12', pred:(x,y)=>x!==y,      conf:0.97},
+  {k:'X2',  nome:'Dupla chance X2',   g:'dc',  c:'oDCX2', pred:(x,y)=>x<=y,       conf:0.97},
+  {k:'O15', nome:'Over 1.5 gols',     g:'ou15',c:'o15o',  pred:(x,y)=>x+y>1,      conf:0.98},
+  {k:'U15', nome:'Under 1.5 gols',    g:'ou15',c:'o15u',  pred:(x,y)=>x+y<2,      conf:0.94},
+  {k:'O25', nome:'Over 2.5 gols',     g:'ou25',c:'o25o',  pred:(x,y)=>x+y>2,      conf:1.00},
+  {k:'U25', nome:'Under 2.5 gols',    g:'ou25',c:'o25u',  pred:(x,y)=>x+y<3,      conf:1.00},
+  {k:'O35', nome:'Over 3.5 gols',     g:'ou35',c:'o35o',  pred:(x,y)=>x+y>3,      conf:0.93},
+  {k:'U35', nome:'Under 3.5 gols',    g:'ou35',c:'o35u',  pred:(x,y)=>x+y<4,      conf:0.93},
+  {k:'BY',  nome:'Ambas marcam',      g:'btts',c:'oBY',   pred:(x,y)=>x>0&&y>0,   conf:0.96},
+  {k:'BN',  nome:'Ambas não marcam',  g:'btts',c:'oBN',   pred:(x,y)=>!(x>0&&y>0),conf:0.96}
+];
+
+/* =====================================================================
+   4. ESTADO
+===================================================================== */
+const S={jogos:[],registro:[],cfg:{margem:.055,rho:-.05,evMin:.02,scoreMin:55,banca:1000,kelly:.25},
+         tab:'jogos',fonte:null,filtro:'todas',perfil:'conservadora',combinadas:{}};
+
+async function save(){
+  try{
+    await window.storage.set('scanner:dados',JSON.stringify(
+      {jogos:S.jogos,registro:S.registro,cfg:S.cfg}));
+  }catch(e){ console.warn('storage indisponível',e); }
+}
+async function load(){
+  try{
+    const r=await window.storage.get('scanner:dados');
+    if(r&&r.value){ const d=JSON.parse(r.value);
+      S.jogos=d.jogos||[]; S.registro=d.registro||[]; Object.assign(S.cfg,d.cfg||{}); }
+  }catch(e){ /* primeira execução */ }
+}
+
+/* =====================================================================
+   5. ANÁLISE DE UM JOGO
+===================================================================== */
+function analisar(j){
+  const [lh,la]=lambdas(j);
+  const M=scoreMatrix(lh,la,S.cfg.rho);
+  const qual=qualidade(j);
+  const out=[];
+
+  for(const m of MERCADOS){
+    const odd=+j.odds?.[m.c];
+    if(!odd||odd<=1.01) continue;
+
+    const pModelo=probOf(M,m.pred);
+    const gr=GRUPOS[m.g];
+    // referência de mercado: consenso das casas quando os dados vêm da API,
+    // senão as próprias odds cadastradas. Comparar o melhor preço contra
+    // ele mesmo não mediria vantagem nenhuma.
+    const odds=gr.campos.map(c=>+(j.oddsCons?.[c] ?? j.odds?.[c]));
+    let pMercado;
+    if(odds.every(o=>o>1.01)){
+      const dv = gr.alvo===1 ? devigPower(odds) : devigScaled(odds,gr.alvo);
+      pMercado = dv[gr.campos.indexOf(m.c)];
+    } else {
+      pMercado = (1/odd)/(1+S.cfg.margem);          // lado oposto ausente
+    }
+    const ev=pModelo*odd-1;
+    const oddJusta=pModelo>0?1/pModelo:Infinity;
+    const fl=flags(pModelo,pMercado,ev,1,qual);
+    const sc=penalizar(score({ev,p:pModelo,pm:pMercado,q:qual,
+      conf:m.conf,pares:odds.every(o=>o>1.01)}),fl);
+    out.push({
+      id:j.id+'|'+m.k, jogoId:j.id, mercado:m, nome:m.nome,
+      jogo:`${j.casa} × ${j.fora}`, camp:j.camp, hora:j.hora,
+      odd, pModelo, pMercado, oddJusta, ev, score:sc,
+      risco:risco(pModelo,1,odd,qual), qual, flags:fl,
+      stake:kellyStake(pModelo,odd),
+      lh,la,M,pred:m.pred
+    });
+  }
+  return out;
+}
+
+function qualidade(j){
+  const n=Math.min(+j.amostra||0,20)/20;
+  const campos=Object.values(j.odds||{}).filter(v=>+v>1.01).length;
+  const cob=Math.min(campos,10)/10;
+  return clamp(.15+.55*n+.30*cob,0,1);
+}
+
+/* score explícito 0-100 */
+function score({ev,p,pm,q,conf,pares}){
+  const evS=clamp(ev/.08,0,1);
+  const pS=clamp((p-.20)/.60,0,1);
+  const agr=1-clamp(Math.abs(p-pm)/.20,0,1);     // divergência gigante = suspeita
+  const liq=conf*(pares?1:.85);
+  return Math.round(100*clamp(.35*evS+.20*pS+.20*q+.15*agr+.10*liq,0,1));
+}
+
+function risco(p,n,odd,q){
+  let r=0;
+  r+=clamp((.75-p)/.55,0,1)*45;
+  r+=clamp((n-1)/4,0,1)*25;
+  r+=clamp((odd-1.5)/6,0,1)*15;
+  r+=(1-q)*15;
+  if(r<22) return {k:'baixo',t:'Baixo',cls:'r-baixo'};
+  if(r<45) return {k:'moderado',t:'Moderado',cls:'r-moderado'};
+  if(r<66) return {k:'alto',t:'Alto',cls:'r-alto'};
+  return {k:'muito',t:'Muito alto',cls:'r-muito'};
+}
+
+function flags(p,pm,ev,n,q){
+  const f=[];
+  if(ev>.25) f.push('EV acima de 25% quase nunca é vantagem real — verifique se a odd ainda está de pé ou se algum dado está errado.');
+  if(Math.abs(p-pm)>.15) f.push('Divergência de mais de 15 pontos contra o mercado. Cheque lesão, escalação ou linha já movida.');
+  if(n>=4&&ev>.10) f.push('EV alto em múltipla longa: o erro de cada perna se multiplica junto com as probabilidades.');
+  if(q<.5) f.push('Dados insuficientes para recomendar. Aumente a amostra ou preencha mais odds.');
+  return f;
+}
+
+/* um alerta não é só aviso: ele derruba o score, senão o EV inflado por
+   erro de modelo continuaria no topo do ranking */
+function penalizar(sc,fl){
+  return Math.round(sc*Math.max(.45,1-.18*fl.length));
+}
+
+function kellyStake(p,odd){
+  const b=odd-1; if(b<=0) return 0;
+  const f=(p*b-(1-p))/b;
+  if(f<=0) return 0;
+  return Math.min(f*S.cfg.kelly,.02)*S.cfg.banca;
+}
+
+/* =====================================================================
+   6. VARREDURA + OTIMIZADOR DE COMBINADAS
+===================================================================== */
+function todasEntradas(){
+  const all=[];
+  for(const j of S.jogos) all.push(...analisar(j));
+  return all.sort((a,b)=>b.score-a.score||b.ev-a.ev);
+}
+function entradasValidas(){
+  return todasEntradas().filter(e=>
+    e.ev>=S.cfg.evMin && e.score>=S.cfg.scoreMin && e.qual>=.5);
+}
+
+/* combinações: 1 seleção por jogo => independência entre pernas é aceitável */
+function otimizar({n,evMin,scoreMin,oddMax,pMin,pJointMin}){
+  const pool=todasEntradas()
+    .filter(e=>e.ev>=evMin&&e.score>=scoreMin&&e.qual>=.5&&e.pModelo>=(pMin||0))
+    .sort((a,b)=>b.score-a.score);
+
+  // no máximo a melhor seleção de cada jogo, limitado a 14 candidatos
+  const porJogo=new Map();
+  for(const e of pool) if(!porJogo.has(e.jogoId)) porJogo.set(e.jogoId,e);
+  const cand=[...porJogo.values()].slice(0,14);
+  if(cand.length<n) return [];
+
+  const combos=[];
+  const rec=(start,acc)=>{
+    if(acc.length===n){
+      const p=acc.reduce((s,e)=>s*e.pModelo,1);
+      const odd=acc.reduce((s,e)=>s*e.odd,1);
+      if(odd>oddMax) return;
+      if(p<(pJointMin||0)) return;              // 'conservadora' precisa ser conservadora
+      const ev=p*odd-1;
+      if(ev<=0) return;
+      const camps=new Set(acc.map(e=>e.camp));
+      const conc=1-.10*(acc.length-camps.size);         // penaliza concentração
+      const qm=acc.reduce((s,e)=>s+e.qual,0)/n;
+      const sm=acc.reduce((s,e)=>s+e.score,0)/n;
+      const fl=flags(p,p,ev,n,qm);
+      const bruto=clamp((sm*.55+100*clamp(ev/.15,0,1)*.25+100*clamp((p-.05)/.55,0,1)*.20)*conc-(n-2)*4,0,100);
+      combos.push({legs:acc.slice(),p,odd,ev,score:penalizar(bruto,fl),oddJusta:1/p,
+        risco:risco(p,n,odd,qm),qual:qm,n,
+        flags:fl,stake:kellyStake(p,odd),margem:margemComposta(acc)});
+      return;
+    }
+    for(let i=start;i<cand.length;i++) rec(i+1,acc.concat(cand[i]));
+  };
+  rec(0,[]);
+
+  combos.sort((a,b)=>b.score-a.score||b.ev-a.ev);
+  // diversificação: no máximo 1 perna repetida entre as escolhidas
+  const top=[];
+  for(const c of combos){
+    if(top.every(t=>t.legs.filter(l=>c.legs.some(x=>x.id===l.id)).length<=1)) top.push(c);
+    if(top.length===3) break;
+  }
+  if(!top.length&&n>2){
+    const r=otimizar({n:n-1,evMin,scoreMin,oddMax,pMin,pJointMin});
+    r.forEach(c=>c.reduzido=n);
+    return r;
+  }
+  return top;
+}
+function margemComposta(legs){
+  let prod=1;
+  for(const e of legs){
+    const gr=GRUPOS[e.mercado.g], j=S.jogos.find(x=>x.id===e.jogoId);
+    const odds=gr.campos.map(c=>+j.odds?.[c]);
+    prod *= odds.every(o=>o>1.01) ? odds.reduce((s,o)=>s+1/o,0)/gr.alvo : 1+S.cfg.margem;
+  }
+  return prod-1;
+}
+const PERFIS={
+  conservadora:{n:2,evMin:.01,scoreMin:58,oddMax:4.2,pMin:.60,pJointMin:.45},
+  equilibrada:{n:3,evMin:.02,scoreMin:55,oddMax:7,pMin:.40,pJointMin:.18},
+  agressiva:{n:4,evMin:.03,scoreMin:50,oddMax:20,pMin:.20,pJointMin:.05}
+};
+
+/* =====================================================================
+   7. FORMATAÇÃO
+===================================================================== */
+const pc=v=>(v*100).toFixed(1)+'%';
+const sg=v=>(v>=0?'+':'')+(v*100).toFixed(1)+'%';
+const od=v=>isFinite(v)?v.toFixed(2):'—';
+const rs=v=>'R$ '+v.toFixed(0);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function porque(e){
+  const b=[];
+  b.push(`o modelo estima ${pc(e.pModelo)} contra ${pc(e.pMercado)} embutidos na odd sem margem`);
+  b.push(`odd justa ${od(e.oddJusta)} contra ${od(e.odd)} oferecidos`);
+  if(e.qual>=.75) b.push('amostra e cobertura de odds boas');
+  else if(e.qual>=.5) b.push('amostra apenas suficiente');
+  return 'Entrou no ranking porque '+b.join('; ')+'.';
+}
+
+/* =====================================================================
+   8. RENDER
+===================================================================== */
+const $=s=>document.querySelector(s);
+const el=(h)=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstElementChild;};
+
+function render(){
+  $('#nJogos').textContent=S.jogos.length;
+  const ent=entradasValidas();
+  $('#nEntradas').textContent=ent.length;
+  $('#nReg').textContent=S.registro.filter(r=>r.res==='pend').length||S.registro.length;
+  renderJogos(); renderEntradas(ent); renderCombinadas(); renderRegistro();
+}
+
+/* ---- jogos ---- */
+function renderJogos(){
+  const c=$('#listaJogos'); c.innerHTML='';
+  $('#labelJogos').textContent = S.fonte
+    ? `${S.fonte.liga} · atualizado ${S.fonte.hora}`
+    : 'Jogos cadastrados';
+  if(!S.jogos.length){
+    c.appendChild(el(`<div class="empty"><strong>Nenhum jogo ainda</strong>
+      <p class="tiny muted">Cadastre um jogo com as médias de gols dos times e as odds
+      disponíveis. Sem odds o app não tem como medir vantagem.</p></div>`));
+    return;
+  }
+  for(const j of S.jogos){
+    const [lh,la]=lambdas(j), q=qualidade(j);
+    const n=analisar(j).length;
+    const card=el(`<div class="card">
+      <div class="between">
+        <div>
+          <div class="sel" style="font-family:var(--cond);font-size:17px;font-weight:700">${esc(j.casa)} × ${esc(j.fora)}</div>
+          <div class="comp" style="font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:3px">${esc(j.camp||'—')} · ${esc(j.hora||'—')}</div>
+        </div>
+        <div class="row">
+          <button class="mini" data-ed="${j.id}">Editar</button>
+          <button class="mini" data-rm="${j.id}">✕</button>
+        </div>
+      </div>
+      <div class="metrics">
+        <div><span>Gols casa</span><b>${lh.toFixed(2)}</b></div>
+        <div><span>Gols fora</span><b>${la.toFixed(2)}</b></div>
+        <div><span>Mercados</span><b>${n}</b></div>
+        <div><span>Dados</span><b>${Math.round(q*100)}</b></div>
+      </div>
+      <button class="mini" data-mx="${j.id}" style="margin-top:10px;width:100%">Ver matriz de placares</button>
+    </div>`);
+    c.appendChild(card);
+  }
+  c.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>formJogo(b.dataset.ed));
+  c.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{
+    if(confirm('Remover este jogo?')){ S.jogos=S.jogos.filter(x=>x.id!==b.dataset.rm); save(); render(); }});
+  c.querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>sheetJogo(b.dataset.mx));
+}
+
+/* ---- entradas ---- */
+function cardEntrada(e,acoes=true){
+  const evc=e.ev>=0?'ev-pos':'ev-neg';
+  return `<div class="card entry">
+    <div class="top">
+      <div>
+        <div class="sel">${esc(e.nome)}</div>
+        <div class="fix">${esc(e.jogo)}</div>
+        <div class="comp">${esc(e.camp||'—')} · ${esc(e.hora||'—')}</div>
+      </div>
+      <div class="scorebox">
+        <b>${e.score}</b>
+        <div class="label">score</div>
+        <span class="pill ${e.risco.cls}" style="margin-top:6px"><i class="dot"></i>${e.risco.t}</span>
+      </div>
+    </div>
+    <div class="metrics">
+      <div><span>Odd</span><b>${od(e.odd)}</b></div>
+      <div><span>Prob. modelo</span><b>${pc(e.pModelo)}</b></div>
+      <div><span>Odd justa</span><b>${od(e.oddJusta)}</b></div>
+      <div><span>EV</span><b class="${evc}">${sg(e.ev)}</b></div>
+    </div>
+    <div class="why">${esc(porque(e))}</div>
+    ${e.flags.map(f=>`<div class="flag">${esc(f)}</div>`).join('')}
+    ${acoes?`<div class="grid2" style="margin-top:11px">
+      <button class="mini" data-det="${e.id}">Ver matriz</button>
+      <button class="mini" data-add="${e.id}">Registrar ${rs(e.stake)}</button>
+    </div>`:''}
+  </div>`;
+}
+function renderEntradas(ent){
+  const c=$('#listaEntradas'); c.innerHTML='';
+  let lista=ent;
+  if(S.filtro==='conserv') lista=ent.filter(e=>e.pModelo>=.62&&e.risco.k==='baixo');
+  if(S.filtro==='valor')   lista=ent.filter(e=>e.pModelo-e.pMercado>=.03);
+
+  if(!S.jogos.length){
+    c.appendChild(el(`<div class="empty"><strong>Sem jogos para varrer</strong>
+      <p class="tiny muted">Cadastre um jogo na aba Jogos para o scanner rodar.</p></div>`));
+    return;
+  }
+  if(!lista.length){
+    c.appendChild(el(`<div class="empty"><strong>Nenhuma entrada de qualidade agora</strong>
+      <p class="tiny muted">Nenhum mercado passou nos filtros de EV, score e qualidade de dados.
+      Isso é resultado válido — o app não inventa oportunidade para preencher a tela.</p></div>`));
+    return;
+  }
+  lista.slice(0,20).forEach((e,i)=>{
+    const w=el(cardEntrada(e));
+    if(i===0) w.insertBefore(el(`<div class="label" style="color:var(--edge);margin-bottom:6px">Melhor entrada do dia</div>`),w.firstChild);
+    c.appendChild(w);
+  });
+  c.querySelectorAll('[data-det]').forEach(b=>b.onclick=()=>sheetEntrada(b.dataset.det));
+  c.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>registrar(b.dataset.add));
+}
+
+/* ---- combinadas ---- */
+function cardCombinada(c,titulo){
+  return `<div class="card">
+    <div class="between" style="margin-bottom:4px">
+      <div class="label">${esc(titulo)}</div>
+      <span class="pill ${c.risco.cls}"><i class="dot"></i>${c.risco.t}</span>
+    </div>
+    ${c.legs.map(l=>`<div class="leg">
+      <div><div class="s">${esc(l.nome)}</div><div class="m">${esc(l.jogo)}</div></div>
+      <div class="num" style="font-size:15px">${od(l.odd)}</div>
+    </div>`).join('')}
+    <div class="totals">
+      <div><span>Odd total</span><b>${od(c.odd)}</b></div>
+      <div><span>Prob.</span><b>${pc(c.p)}</b></div>
+      <div><span>Odd justa</span><b>${od(c.oddJusta)}</b></div>
+      <div><span>EV</span><b class="${c.ev>=0?'ev-pos':'ev-neg'}">${sg(c.ev)}</b></div>
+    </div>
+    <div class="metrics" style="border-top:0;padding-top:8px">
+      <div><span>Score</span><b>${c.score}</b></div>
+      <div><span>Margem embutida</span><b>${pc(c.margem)}</b></div>
+      <div><span>Stake</span><b>${rs(c.stake)}</b></div>
+      <div><span>Dados</span><b>${Math.round(c.qual*100)}</b></div>
+    </div>
+    ${c.reduzido?`<div class="flag">Reduzida para ${c.n} seleções: não havia ${c.reduzido} pernas com vantagem própria dentro dos filtros. Completar a múltipla com perna fraca destrói o EV.</div>`:''}
+    ${c.flags.map(f=>`<div class="flag">${esc(f)}</div>`).join('')}
+  </div>`;
+}
+function renderCombinadas(){
+  const c=$('#listaCombinadas'); c.innerHTML='';
+  const p=PERFIS[S.perfil];
+  const top=S.combinadas[S.perfil]||otimizar(p);
+  S.combinadas[S.perfil]=top;
+  $('#nComb').textContent=Object.values(S.combinadas).reduce((s,a)=>s+(a?a.length:0),0);
+
+  if(!top.length){
+    c.appendChild(el(`<div class="empty"><strong>Nenhuma combinada de qualidade</strong>
+      <p class="tiny muted">Os modelos não encontraram combinação com relação risco/retorno
+      favorável dentro dos filtros. Múltipla só compensa quando cada perna já tem vantagem
+      própria — a margem da casa se multiplica junto com as odds.</p></div>`));
+    return;
+  }
+  const nomes=['Melhor combinação','Alternativa 2','Alternativa 3'];
+  top.forEach((t,i)=>c.appendChild(el(cardCombinada(t,nomes[i]))));
+}
+
+/* ---- registro ---- */
+function renderRegistro(){
+  const st=$('#statsRegistro'), c=$('#listaRegistro');
+  st.innerHTML=''; c.innerHTML='';
+  const done=S.registro.filter(r=>r.res!=='pend');
+  const stake=done.reduce((s,r)=>s+r.stake,0);
+  const ret=done.reduce((s,r)=>s+(r.res==='green'?r.stake*r.odd:0),0);
+  const roi=stake>0?(ret-stake)/stake:0;
+  const greens=done.filter(r=>r.res==='green').length;
+
+  st.appendChild(el(`<div class="card">
+    <div class="label" style="margin-bottom:8px">Desempenho registrado</div>
+    <div class="metrics" style="border-top:0;padding-top:0">
+      <div><span>Apostas</span><b>${done.length}</b></div>
+      <div><span>Acerto</span><b>${done.length?Math.round(greens/done.length*100):0}%</b></div>
+      <div><span>Lucro</span><b class="${ret-stake>=0?'ev-pos':'ev-neg'}">${rs(ret-stake)}</b></div>
+      <div><span>ROI</span><b class="${roi>=0?'ev-pos':'ev-neg'}">${sg(roi)}</b></div>
+    </div>
+    <p class="tiny muted" style="margin:10px 0 0">Abaixo de ~200 apostas o ROI é ruído.
+    O sinal mais confiável é a odd registrada bater a odd de fechamento.</p>
+  </div>`));
+
+  if(!S.registro.length){
+    c.appendChild(el(`<div class="empty"><strong>Registro vazio</strong>
+      <p class="tiny muted">Toque em “Registrar” numa entrada para acompanhar o resultado.</p></div>`));
+    return;
+  }
+  const t=el(`<div class="card" style="padding:10px 12px"><table class="hist"><thead><tr>
+    <th>Seleção</th><th>Odd</th><th>EV</th><th>Stake</th><th></th></tr></thead><tbody></tbody></table></div>`);
+  const tb=t.querySelector('tbody');
+  S.registro.slice().reverse().forEach(r=>{
+    const cor=r.res==='green'?'var(--ok)':r.res==='red'?'var(--bad)':'var(--faint)';
+    tb.appendChild(el(`<tr>
+      <td><b>${esc(r.nome)}</b><div class="tiny muted">${esc(r.jogo)}</div>
+        <div class="tiny" style="color:${cor};font-family:var(--mono)">${r.res==='pend'?'pendente':r.res}</div></td>
+      <td class="num">${od(r.odd)}</td>
+      <td class="num">${sg(r.ev)}</td>
+      <td class="num">${rs(r.stake)}</td>
+      <td>${r.res==='pend'?`<div class="row">
+        <button class="mini" data-g="${r.id}">✓</button>
+        <button class="mini" data-r="${r.id}">✕</button></div>`:
+        `<button class="mini" data-del="${r.id}">apagar</button>`}</td></tr>`));
+  });
+  c.appendChild(t);
+  c.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>marcar(b.dataset.g,'green'));
+  c.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>marcar(b.dataset.r,'red'));
+  c.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    S.registro=S.registro.filter(x=>x.id!==b.dataset.del); save(); render();});
+}
+function marcar(id,res){
+  const r=S.registro.find(x=>x.id===id); if(r){ r.res=res; save(); render(); }
+}
+function registrar(entId){
+  const e=todasEntradas().find(x=>x.id===entId); if(!e) return;
+  S.registro.push({id:'r'+Date.now(),nome:e.nome,jogo:e.jogo,odd:e.odd,
+    ev:e.ev,score:e.score,stake:Math.round(e.stake),res:'pend',
+    data:new Date().toISOString().slice(0,10)});
+  save(); render(); irPara('registro');
+}
+
+/* =====================================================================
+   9. MATRIZ VISUAL — o elemento que torna a correlação visível
+===================================================================== */
+function matrizHTML(M,preds,legenda){
+  const V=7;                                        // mostra placares 0..6
+  let max=0; for(let x=0;x<V;x++) for(let y=0;y<V;y++) max=Math.max(max,M[x][y]);
+  let h=`<div class="mgrid" style="grid-template-columns:repeat(${V+1},1fr)">`;
+  h+=`<div class="mcell axis"></div>`;
+  for(let y=0;y<V;y++) h+=`<div class="mcell axis">${y}</div>`;
+  for(let x=0;x<V;x++){
+    h+=`<div class="mcell axis">${x}</div>`;
+    for(let y=0;y<V;y++){
+      const t=M[x][y]/max;
+      const bg=`rgba(11,61,107,${(0.06+0.94*Math.pow(t,.55)).toFixed(3)})`;
+      const hit=preds&&preds.every(p=>p(x,y));
+      const txt=M[x][y]>=.02?(M[x][y]*100).toFixed(0):'';
+      h+=`<div class="mcell ${hit?'hit':''}" style="background:${bg};${t>.55?'color:#fff':''}"
+            title="${x}-${y}: ${pc(M[x][y])}">${txt}</div>`;
+    }
+  }
+  h+='</div>';
+  h+=`<div class="mlegend"><span class="label">gols casa ↓ / fora →</span>
+      <span class="label">${esc(legenda||'')}</span></div>`;
+  return h;
+}
+
+function sheetJogo(id){
+  const j=S.jogos.find(x=>x.id===id); if(!j) return;
+  const [lh,la]=lambdas(j), M=scoreMatrix(lh,la,S.cfg.rho);
+  const ents=analisar(j);
+  abrir(`
+    <header><div class="between"><div>
+      <div class="eyebrow">${esc(j.camp||'—')} · ${esc(j.hora||'—')}</div>
+      <h1 style="font-size:18px">${esc(j.casa)} × ${esc(j.fora)}</h1>
+    </div><button class="mini" data-close>Fechar</button></div></header>
+    <div class="matrixwrap">
+      <div class="between"><div class="label">Matriz de placares</div>
+        <div class="num tiny">λ ${lh.toFixed(2)} / ${la.toFixed(2)}</div></div>
+      <div id="mx">${matrizHTML(M,null,'% por placar')}</div>
+      <p class="tiny muted" style="margin:10px 0 0">Toque num mercado para acender as
+      células que fazem ele ganhar. Dois mercados acesos ao mesmo tempo mostram a
+      interseção — é daí que sai a probabilidade conjunta, sem multiplicação.</p>
+      <div id="conj"></div>
+      <div id="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"></div>
+    </div>
+    ${ents.length?ents.sort((a,b)=>b.score-a.score).map(e=>cardEntrada(e,false)).join(''):
+      `<div class="empty"><strong>Sem odds cadastradas</strong>
+       <p class="tiny muted">Edite o jogo e informe ao menos um mercado.</p></div>`}
+  `);
+  const sel=new Set();
+  const chips=$('#chips');
+  MERCADOS.forEach(m=>{
+    const b=el(`<button class="mini" data-k="${m.k}">${esc(m.nome)}</button>`);
+    b.onclick=()=>{
+      sel.has(m.k)?sel.delete(m.k):sel.add(m.k);
+      b.classList.toggle('on',sel.has(m.k));
+      const preds=[...sel].map(k=>MERCADOS.find(x=>x.k===k).pred);
+      $('#mx').innerHTML=matrizHTML(M,preds.length?preds:null,
+        preds.length?'células que ganham':'% por placar');
+      if(preds.length>=2){
+        const real=probOf(M,(x,y)=>preds.every(p=>p(x,y)));
+        const ing=preds.reduce((s,p)=>s*probOf(M,p),1);
+        $('#conj').innerHTML=`<div class="totals" style="margin-top:10px">
+          <div><span>Multiplicando</span><b>${pc(ing)}</b></div>
+          <div><span>Real</span><b>${pc(real)}</b></div>
+          <div><span>Razão</span><b class="${real>=ing?'ev-pos':'ev-neg'}">${(real/ing||0).toFixed(2)}×</b></div>
+          <div><span>Odd justa</span><b>${od(real>0?1/real:Infinity)}</b></div></div>
+          <p class="tiny muted" style="margin:8px 0 0">${real<ing?
+            'Razão abaixo de 1: multiplicar superestimaria a chance. É o erro mais caro em múltiplas.':
+            'Razão acima de 1: os mercados se reforçam, multiplicar subestimaria a chance.'}</p>`;
+      } else $('#conj').innerHTML='';
+    };
+    chips.appendChild(b);
+  });
+}
+function sheetEntrada(id){
+  const e=todasEntradas().find(x=>x.id===id); if(!e) return;
+  sheetJogo(e.jogoId);
+}
+
+/* =====================================================================
+   10. FORMULÁRIO DE JOGO
+===================================================================== */
+function formJogo(id){
+  const j=id?S.jogos.find(x=>x.id===id):{id:'j'+Date.now(),modo:'stats',
+    ligaCasa:1.45,ligaFora:1.15,amostra:10,odds:{}};
+  const v=(k,d='')=>esc(j[k]??d);
+  const o=k=>esc(j.odds?.[k]??'');
+  abrir(`
+    <header><div class="between">
+      <h1 style="font-size:18px">${id?'Editar jogo':'Novo jogo'}</h1>
+      <button class="mini" data-close>Fechar</button></div></header>
+
+    <div class="card">
+      <div class="grid2">
+        <label class="f"><span>Casa</span><input id="fCasa" value="${v('casa')}"></label>
+        <label class="f"><span>Fora</span><input id="fFora" value="${v('fora')}"></label>
+        <label class="f"><span>Campeonato</span><input id="fCamp" value="${v('camp')}"></label>
+        <label class="f"><span>Horário</span><input id="fHora" value="${v('hora')}"></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label" style="margin-bottom:9px">Gols esperados</div>
+      <label class="f"><span>Modo</span><select id="fModo">
+        <option value="stats"${j.modo!=='direto'?' selected':''}>Calcular pelas médias</option>
+        <option value="direto"${j.modo==='direto'?' selected':''}>Informar λ direto</option>
+      </select></label>
+      <div id="boxStats" ${j.modo==='direto'?'hidden':''}>
+        <div class="grid2">
+          <label class="f"><span>Casa marca/jogo (mandante)</span><input id="fGmC" type="number" step=".01" value="${v('gmCasa')}"></label>
+          <label class="f"><span>Casa sofre/jogo (mandante)</span><input id="fGsC" type="number" step=".01" value="${v('gsCasa')}"></label>
+          <label class="f"><span>Fora marca/jogo (visitante)</span><input id="fGmF" type="number" step=".01" value="${v('gmFora')}"></label>
+          <label class="f"><span>Fora sofre/jogo (visitante)</span><input id="fGsF" type="number" step=".01" value="${v('gsFora')}"></label>
+          <label class="f"><span>Média liga — mandantes</span><input id="fLC" type="number" step=".01" value="${v('ligaCasa','1.45')}"></label>
+          <label class="f"><span>Média liga — visitantes</span><input id="fLF" type="number" step=".01" value="${v('ligaFora','1.15')}"></label>
+        </div>
+      </div>
+      <div id="boxDireto" ${j.modo==='direto'?'':'hidden'}>
+        <div class="grid2">
+          <label class="f"><span>λ casa</span><input id="fLh" type="number" step=".01" value="${v('lh')}"></label>
+          <label class="f"><span>λ fora</span><input id="fLa" type="number" step=".01" value="${v('la')}"></label>
+        </div>
+      </div>
+      <label class="f"><span>Jogos na amostra (por time)</span><input id="fAm" type="number" value="${v('amostra','10')}"></label>
+    </div>
+
+    <div class="card">
+      <div class="label" style="margin-bottom:4px">Odds disponíveis</div>
+      <p class="tiny muted" style="margin:0 0 10px">Preencha os dois lados de cada mercado
+      sempre que puder: com o par completo o app remove a margem de verdade em vez de estimar.</p>
+      <div class="grid3">
+        <label class="f"><span>Casa</span><input id="oH" type="number" step=".01" value="${o('oH')}"></label>
+        <label class="f"><span>Empate</span><input id="oD" type="number" step=".01" value="${o('oD')}"></label>
+        <label class="f"><span>Fora</span><input id="oA" type="number" step=".01" value="${o('oA')}"></label>
+      </div>
+      <div class="grid2">
+        <label class="f"><span>Over 1.5</span><input id="o15o" type="number" step=".01" value="${o('o15o')}"></label>
+        <label class="f"><span>Under 1.5</span><input id="o15u" type="number" step=".01" value="${o('o15u')}"></label>
+        <label class="f"><span>Over 2.5</span><input id="o25o" type="number" step=".01" value="${o('o25o')}"></label>
+        <label class="f"><span>Under 2.5</span><input id="o25u" type="number" step=".01" value="${o('o25u')}"></label>
+        <label class="f"><span>Over 3.5</span><input id="o35o" type="number" step=".01" value="${o('o35o')}"></label>
+        <label class="f"><span>Under 3.5</span><input id="o35u" type="number" step=".01" value="${o('o35u')}"></label>
+        <label class="f"><span>Ambas sim</span><input id="oBY" type="number" step=".01" value="${o('oBY')}"></label>
+        <label class="f"><span>Ambas não</span><input id="oBN" type="number" step=".01" value="${o('oBN')}"></label>
+      </div>
+      <div class="grid3">
+        <label class="f"><span>DC 1X</span><input id="oDC1X" type="number" step=".01" value="${o('oDC1X')}"></label>
+        <label class="f"><span>DC 12</span><input id="oDC12" type="number" step=".01" value="${o('oDC12')}"></label>
+        <label class="f"><span>DC X2</span><input id="oDCX2" type="number" step=".01" value="${o('oDCX2')}"></label>
+      </div>
+    </div>
+    <button class="act" id="fSalvar">Salvar jogo</button>
+  `);
+  $('#fModo').onchange=ev=>{
+    const d=ev.target.value==='direto';
+    $('#boxStats').hidden=d; $('#boxDireto').hidden=!d;
+  };
+  $('#fSalvar').onclick=()=>{
+    const g=s=>$('#'+s).value.trim();
+    if(!g('fCasa')||!g('fFora')){ alert('Informe os dois times.'); return; }
+    const n={...j, casa:g('fCasa'),fora:g('fFora'),camp:g('fCamp'),hora:g('fHora'),
+      modo:$('#fModo').value, gmCasa:g('fGmC'),gsCasa:g('fGsC'),
+      gmFora:g('fGmF'),gsFora:g('fGsF'),ligaCasa:g('fLC'),ligaFora:g('fLF'),
+      lh:g('fLh'),la:g('fLa'),amostra:g('fAm'),odds:{}};
+    ['oH','oD','oA','o15o','o15u','o25o','o25u','o35o','o35u','oBY','oBN','oDC1X','oDC12','oDCX2']
+      .forEach(k=>{ const v=$('#'+k).value.trim(); if(v) n.odds[k]=+v; });
+    if(id) S.jogos=S.jogos.map(x=>x.id===id?n:x); else S.jogos.push(n);
+    S.combinadas={}; save(); fechar(); render();
+  };
+}
+
+/* =====================================================================
+   11. NAVEGAÇÃO
+===================================================================== */
+function irPara(t){
+  S.tab=t;
+  ['jogos','entradas','combinadas','registro'].forEach(x=>{
+    $('#tab-'+x).hidden=(x!==t);
+    document.querySelector(`nav.tabs button[data-tab="${x}"]`).setAttribute('aria-selected',x===t);
+  });
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function abrir(html){ $('#sheet').innerHTML=html; $('#modal').hidden=false;
+  document.body.style.overflow='hidden';
+  $('#sheet').querySelectorAll('[data-close]').forEach(b=>b.onclick=fechar); }
+function fechar(){ $('#modal').hidden=true; document.body.style.overflow=''; }
+$('#modal').onclick=e=>{ if(e.target.id==='modal') fechar(); };
+
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>irPara(b.dataset.tab));
+document.querySelectorAll('#tab-entradas .seg button').forEach(b=>b.onclick=()=>{
+  S.filtro=b.dataset.filtro;
+  document.querySelectorAll('#tab-entradas .seg button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  render();
+});
+document.querySelectorAll('#tab-combinadas .seg button').forEach(b=>b.onclick=()=>{
+  S.perfil=b.dataset.perfil;
+  document.querySelectorAll('#tab-combinadas .seg button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  const p=PERFIS[S.perfil];
+  $('#genN').value=p.n; $('#genOddMax').value=p.oddMax;
+  $('#genEv').value=p.evMin; $('#genScore').value=p.scoreMin;
+  render();
+});
+$('#btnNovo').onclick=()=>formJogo(null);
+$('#btnCfg').onclick=()=>{ const p=$('#cfgPanel'); p.hidden=!p.hidden;
+  $('#btnCfg').setAttribute('aria-expanded',!p.hidden); };
+$('#btnGerar').onclick=()=>{
+  S.combinadas[S.perfil]=otimizar({
+    n:+$('#genN').value, evMin:+$('#genEv').value,
+    scoreMin:+$('#genScore').value, oddMax:+$('#genOddMax').value,
+    pMin:PERFIS[S.perfil].pMin, pJointMin:PERFIS[S.perfil].pJointMin});
+  render();
+};
+['cfgMargin','cfgRho','cfgEv','cfgScore','cfgBank','cfgKelly'].forEach((idd,i)=>{
+  $('#'+idd).onchange=()=>{
+    const map=['margem','rho','evMin','scoreMin','banca','kelly'];
+    S.cfg[map[i]]=+$('#'+idd).value; S.combinadas={}; save(); render();
+  };
+});
+
+/* =====================================================================
+   12. DADOS REAIS (versão hospedada) E EXEMPLOS
+===================================================================== */
+async function carregarAPI(silencioso){
+  const liga=$('#cfgLiga')?.value||'brasileirao';
+  const janela=+($('#cfgJanela')?.value||30);
+  const msg=$('#apiMsg');
+  if(!silencioso&&msg) msg.textContent='Buscando…';
+  try{
+    const r=await fetch(`/api/jogos?liga=${liga}&janela=${janela}`);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    if(d.erro) throw new Error(d.erro);
+    if(!d.jogos.length) throw new Error('Nenhum jogo nessa janela de horário.');
+    S.jogos=d.jogos; S.combinadas={};
+    S.fonte={liga:d.liga,hora:new Date(d.atualizado).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+    save(); render(); irPara('entradas');
+    if(msg) msg.textContent=`${d.jogos.length} jogos carregados. ${(d.avisos||[]).join(' ')}`;
+  }catch(e){
+    if(silencioso) return false;
+    if(msg) msg.textContent='Não foi possível buscar: '+e.message+
+      ' — a busca automática só funciona na versão hospedada. Use os botões abaixo ou cadastre à mão.';
+    return false;
+  }
+  return true;
+}
+
+/* Rodada real do Brasileirão de 08/08/2026 (22ª rodada), sem odds:
+   os horários são reais, as odds você preenche ou deixa a API trazer. */
+const RODADA_HOJE=[
+  ['Grêmio','São Paulo','16:00'],
+  ['Remo','Atlético-MG','18:30'],
+  ['Coritiba','Chapecoense','20:30'],
+  ['Botafogo','Fluminense','21:00']
+];
+$('#btnAPI').onclick=()=>carregarAPI(false);
+$('#btnHoje').onclick=()=>{
+  S.jogos=RODADA_HOJE.map(([c,f,h],i)=>({
+    id:'hoje'+i, casa:c, fora:f, camp:'Brasileirão Série A', hora:h,
+    modo:'stats', ligaCasa:1.45, ligaFora:1.15, amostra:0, odds:{}}));
+  S.combinadas={}; S.fonte=null;
+  $('#cfgPanel').hidden=true; $('#btnCfg').setAttribute('aria-expanded','false');
+  save(); render(); irPara('jogos');
+};
+$('#btnSeed').onclick=()=>{
+  S.jogos=[
+    {id:'ex1',casa:'Atlético-MG',fora:'Bahia',camp:'Brasileirão',hora:'16:00',modo:'stats',
+     gmCasa:1.72,gsCasa:0.95,gmFora:1.05,gsFora:1.38,ligaCasa:1.45,ligaFora:1.15,amostra:14,
+     odds:{oH:1.85,oD:3.45,oA:4.30,o15o:1.30,o15u:3.40,o25o:1.92,o25u:1.86,
+           oBY:1.80,oBN:1.94,oDC1X:1.28,oDC12:1.32,oDCX2:1.98}},
+    {id:'ex2',casa:'Girona',fora:'Villarreal',camp:'La Liga',hora:'14:15',modo:'stats',
+     gmCasa:1.48,gsCasa:1.30,gmFora:1.42,gsFora:1.25,ligaCasa:1.42,ligaFora:1.12,amostra:16,
+     odds:{oH:2.35,oD:3.50,oA:2.90,o15o:1.30,o15u:3.60,o25o:1.72,o25u:2.10,
+           o35o:2.90,o35u:1.40,oBY:1.62,oBN:2.25}},
+    {id:'ex3',casa:'Bologna',fora:'Lecce',camp:'Serie A',hora:'11:00',modo:'stats',
+     gmCasa:1.55,gsCasa:0.82,gmFora:0.88,gsFora:1.62,ligaCasa:1.40,ligaFora:1.10,amostra:15,
+     odds:{oH:1.62,oD:3.80,oA:5.50,o15o:1.36,o15u:3.10,o25o:2.05,o25u:1.75,
+           oBY:2.00,oBN:1.78,oDC1X:1.19,oDC12:1.28,oDCX2:2.50}},
+    {id:'ex4',casa:'Brentford',fora:'Everton',camp:'Premier League',hora:'11:00',modo:'stats',
+     gmCasa:1.62,gsCasa:1.35,gmFora:1.02,gsFora:1.28,ligaCasa:1.52,ligaFora:1.18,amostra:12,
+     odds:{oH:2.00,oD:3.40,oA:3.80,o15o:1.42,o15u:2.90,o25o:1.80,o25u:2.00,
+           oBY:1.72,oBN:2.05,oDC1X:1.25,oDC12:1.32,oDCX2:1.80}}
+  ];
+  S.combinadas={}; $('#cfgPanel').hidden=true;
+  $('#btnCfg').setAttribute('aria-expanded','false');
+  save(); render(); irPara('entradas');
+};
+
+/* boot */
+(async()=>{
+  await load();
+  $('#cfgMargin').value=S.cfg.margem; $('#cfgRho').value=S.cfg.rho;
+  $('#cfgEv').value=S.cfg.evMin; $('#cfgScore').value=S.cfg.scoreMin;
+  $('#cfgBank').value=S.cfg.banca; $('#cfgKelly').value=S.cfg.kelly;
+  render();
+  if(!S.jogos.length) await carregarAPI(true);   // silencioso: só funciona hospedado
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# A função já declara suas rotas em `export const config = { path: [...] }`.
+# Este redirect é só uma rede de segurança para versões mais antigas do CLI:
+# se as rotas nativas não pegarem, /api/* continua chegando na função.
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = false
+
+# O app é um arquivo só; nada mais precisa de rota.
